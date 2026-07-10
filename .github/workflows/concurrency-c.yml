@@ -1,0 +1,25 @@
+name: Concurrency C (repo-wide queue, lossless)
+
+# Second treatment arm: same repo-wide group and cancel-in-progress: false as arm A, plus
+# queue: max — GitHub holds up to 100 pending runs in the group (FIFO) instead of the
+# default single pending slot, so burst members wait their turn instead of being evicted.
+# Serialization is preserved: still at most one run executing at a time.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: concurrency-ab-c
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  hold:
+    name: Concurrency C
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hold the group
+        run: |
+          echo "PR #${{ github.event.pull_request.number }}"
+          sleep 120
