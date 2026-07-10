@@ -1,0 +1,23 @@
+name: Concurrency A (repo-wide queue)
+
+# Control arm: one fixed concurrency group shared by every PR, cancel-in-progress: false.
+# Under a burst of PRs, GitHub keeps at most one PENDING run in the group, so middle runs
+# are cancelled before a job is created — and their required check never reports.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: concurrency-ab-a
+  cancel-in-progress: false
+
+jobs:
+  hold:
+    name: Concurrency A
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hold the group
+        run: |
+          echo "PR #${{ github.event.pull_request.number }}"
+          sleep 120
