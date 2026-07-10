@@ -1,0 +1,22 @@
+name: Concurrency B (per-PR queue)
+
+# Treatment arm: concurrency group scoped per PR, so burst members never share a queue
+# slot and every PR's required check reports.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: concurrency-ab-b-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hold:
+    name: Concurrency B
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hold the group
+        run: |
+          echo "PR #${{ github.event.pull_request.number }}"
+          sleep 120
